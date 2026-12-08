@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Swachh - Festival Waste Planner</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f7fa;color:#1a1a1a;line-height:1.4}
+header{background:#2e7d32;color:#fff;padding:16px 20px}header h1{margin:0;font-size:1.4rem}header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:.85rem;background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:4px}
+label{display:block;margin:10px 0 4px;font-size:.9rem}
+input{width:100%;padding:6px;font-size:.95rem;border:1px solid #cbd5e1;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #eee;padding:6px;text-align:left}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1 1 200px}
+.check{display:flex;align-items:center;margin:6px 0;font-size:.95rem}.check input{width:auto;margin-right:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Festival Waste Planner</h1>
+<p>Project Swachh - estimates extra waste and bins for a festival or large gathering (sample numbers)</p>
+</header>
+<main>
+<div class="card note"><strong>Sample planning numbers.</strong> Visitor counts, waste per visitor, bin sizes and truck loads are example values only. Replace them with figures from your own event and the sanitation office.</div>
+
+<div class="card">
+<div class="row">
+<div><label for="vis">Visitors per day (sample)</label><input id="vis" type="number" min="1" step="50" value="2000" oninput="calc()"></div>
+<div><label for="days">Number of days (sample)</label><input id="days" type="number" min="1" step="1" value="3" oninput="calc()"></div>
+<div><label for="kg">Waste per visitor per day (kg, sample)</label><input id="kg" type="number" min="0" step="0.05" value="0.4" oninput="calc()"></div>
+<div><label for="rec">Share that is recyclable (%, sample)</label><input id="rec" type="number" min="0" max="100" step="5" value="30" oninput="calc()"></div>
+</div>
+<div class="row">
+<div><label for="bin">Bin size (litres, sample)</label><input id="bin" type="number" min="10" step="10" value="240" oninput="calc()"></div>
+<div><label for="dens">Waste per litre of bin (kg, sample)</label><input id="dens" type="number" min="0.01" step="0.01" value="0.1" oninput="calc()"></div>
+<div><label for="truck">Load per collection trip (kg, sample)</label><input id="truck" type="number" min="10" step="10" value="500" oninput="calc()"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Estimate</h3>
+<table><tbody id="out"></tbody></table>
+</div>
+
+<div class="card">
+<h3>Checklist before the event (sample)</h3>
+<label class="check"><input type="checkbox"> Bins placed at gates, stalls and seating areas</label>
+<label class="check"><input type="checkbox"> Separate labelled bins for wet and dry and recyclable waste</label>
+<label class="check"><input type="checkbox"> Collection trips booked with the sanitation office: [add contact]</label>
+<label class="check"><input type="checkbox"> Volunteers briefed on sorting and on where bins are</label>
+<label class="check"><input type="checkbox"> Signs asking visitors to use bins and keep the drains clear</label>
+<label class="check"><input type="checkbox"> First-aid and water points marked on the map: [add contact]</label>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function n(id) { return parseFloat($(id).value) || 0; }
+function calc() {
+  const vis = n('vis'), days = n('days'), kg = n('kg'), rec = n('rec') / 100;
+  const bin = n('bin'), dens = n('dens'), truck = n('truck');
+  const dailyKg = vis * kg, totalKg = dailyKg * days, recKg = totalKg * rec;
+  const binKg = bin * dens;
+  const binsPerDay = binKg > 0 ? Math.ceil(dailyKg / binKg) : 0;
+  const tripsPerDay = truck > 0 ? Math.ceil(dailyKg / truck) : 0;
+  $('out').innerHTML =
+    '<tr><td>Waste per day (kg)</td><td>' + dailyKg.toFixed(0) + '</td></tr>' +
+    '<tr><td>Waste over all days (kg)</td><td>' + totalKg.toFixed(0) + '</td></tr>' +
+    '<tr><td>Recyclable waste over all days (kg)</td><td>' + recKg.toFixed(0) + '</td></tr>' +
+    '<tr><td>Bins needed each day (filled once per day, sample)</td><td>' + binsPerDay + '</td></tr>' +
+    '<tr><td>Collection trips each day (sample truck load)</td><td>' + tripsPerDay + '</td></tr>';
+}
+calc();
+</script>
+</body>
+</html>
